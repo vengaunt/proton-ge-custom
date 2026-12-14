@@ -1,4 +1,4 @@
-# GE-Proton11-1-Katana
+# GE-Proton Katana
 
 This local profile targets the MSI Katana 15 B12VGK with a Core i7-12650H,
 16 GiB of RAM and a GeForce RTX 4070 Laptop GPU. It has its own Steam tool
@@ -7,7 +7,9 @@ name so other Proton versions can stay installed.
 ## Use in Steam
 
 Fully exit and reopen Steam. For one game, open **Properties → Compatibility**,
-enable the compatibility tool override and choose **GE-Proton11-1-Katana**.
+enable the compatibility tool override and choose the installed **Katana**
+build. By default, the tool name is the release in `VERSION` followed by
+`-Katana`, for example `GE-Proton11-18-Katana`.
 Keep the game's launch options when comparing runs. Use the same scene twice
 to allow shader caches to warm up, then compare frame times.
 
