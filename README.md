@@ -431,6 +431,10 @@ This unofficial build isn't supported by GloriousEggroll nor Valve and wasn't te
 
 ## Building
 
+For an i7-12650H and RTX 4070 Laptop, the optional [Katana build](docs/KATANA.md)
+uses `../configure.sh --katana` in a fresh build directory. The regular build
+keeps its existing CPU targets.
+
 1. Clone this repository by executing:
 
 ```sh

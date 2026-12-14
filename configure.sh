@@ -108,6 +108,12 @@ function configure() {
 
   # Build name
   local build_name="$arg_build_name"
+  if [[ -n $arg_katana ]]; then
+    [[ ${arg_target_arch:-x86_64} == x86_64 ]] || die "--katana requires --target-arch=x86_64"
+    if [[ -z $build_name ]]; then
+      build_name="$(cat "$srcdir/VERSION")-Katana"
+    fi
+  fi
   if [[ -n $build_name ]]; then
     info "Configuring with build name: $build_name"
   else
@@ -169,6 +175,9 @@ function configure() {
     echo "SRCDIR     := $(escape_for_make "$srcdir")"
     echo "BUILD_NAME := $(escape_for_make "$build_name")"
     echo "TARGET_ARCH := $(escape_for_make "$target_arch")"
+    if [[ -n $arg_katana ]]; then
+      echo "KATANA := 1"
+    fi
     echo "INTERNAL_TOOL_NAME := $(escape_for_make "$internal_tool_name")"
 
     # SteamRT was specified, baking it into the Makefile
@@ -202,6 +211,7 @@ function configure() {
 arg_protonsdk_image=""
 arg_build_name=""
 arg_target_arch=""
+arg_katana=""
 arg_container_engine=""
 arg_docker_opts=""
 arg_relabel_volumes=""
@@ -244,6 +254,8 @@ function parse_args() {
     elif [[ $arg = --target-arch ]]; then
       arg_target_arch="$val"
       val_used=1
+    elif [[ $arg = --katana ]]; then
+      arg_katana=1
     elif [[ $arg = --container-engine ]]; then
       arg_container_engine="$val"
       val_used=1
@@ -299,6 +311,7 @@ usage() {
   "$1" "    --build-name=<name>  Set the name of the build that displays when used in Steam"
   "$1" ""
   "$1" "    --target-arch=<name> Builds for given architecture. x86_64 (default) and arm64 are supported."
+  "$1" "    --katana             Tune for the i7-12650H and RTX 4070 Laptop. See docs/KATANA.md."
   "$1" ""
   "$1" "    --container-engine=<engine> Which Docker-compatible container engine to use,"
   "$1" "                                e.g. podman. Tries to do autodiscovery when not specified."

@@ -64,6 +64,18 @@ ifneq ($(SUPPRESS_WARNINGS),)
 	CFLAGS += -w
 endif
 
+ifeq ($(KATANA),1)
+ifneq ($(TARGET_ARCH),x86_64)
+$(error The Katana profile requires TARGET_ARCH=x86_64)
+endif
+# DXVK rejects AVX on Windows due to stack alignment. Keep the 32-bit ISA
+# baseline and use Alder Lake scheduling for both architectures.
+i386_CFLAGS := -mstackrealign -march=nocona -mtune=alderlake -mfpmath=sse
+x86_64_CFLAGS := -mcmodel=small -march=x86-64-v2 -mbmi -mbmi2 -mlzcnt -mmovbe -mtune=alderlake -mfpmath=sse
+# Multiple independent Meson builds can run at once on this 16 GiB laptop.
+NINJA_JOBS := -j2
+endif
+
 $(DST_DIR):
 	mkdir -p $@
 
@@ -1539,13 +1551,22 @@ $(USER_SETTINGS_PY_TARGET): $(addprefix $(SRCDIR)/,user_settings.sample.py)
 DIST_COPY_TARGETS := $(FILELOCK_TARGET) $(PROTON_PY_TARGET) \
                      $(PROTON37_TRACKED_FILES_TARGET) $(USER_SETTINGS_PY_TARGET)
 
+ifeq ($(KATANA),1)
+$(DST_BASE)/proton_katana.py: $(SRCDIR)/proton_katana.py
+DIST_COPY_TARGETS += $(DST_BASE)/proton_katana.py
+endif
+
 $(DIST_COPY_TARGETS): | $(DST_DIR)
 	cp -a $(SRCDIR)/$(notdir $@) $@
 
 all-dist: $(DIST_COPY_TARGETS)
 
 all-dist:
+ifeq ($(KATANA),1)
+	echo `date '+%s'` "$(BUILD_NAME)" > $(DIST_VERSION)
+else
 	echo `date '+%s'` `GIT_DIR=$(abspath $(SRCDIR)/.git) git describe --tags` > $(DIST_VERSION)
+endif
 
 
 ##
@@ -1595,7 +1616,7 @@ module: module32 module64
 else # outside of the container
 ###############################
 
-J := $(shell nproc)
+J := $(if $(filter 1,$(KATANA)),4,$(shell nproc))
 
 # If CC is coming from make's defaults or nowhere, use our own default.  Otherwise respect environment.
 CCACHE_ENV := $(patsubst %,-e %,$(shell env|cut -d= -f1|grep '^CCACHE_'))

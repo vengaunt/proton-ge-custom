@@ -2451,6 +2451,13 @@ if __name__ == "__main__":
     protonfixes.winetricks(g_session.env, g_proton.wine_bin, g_proton.wineserver_bin)
     protonfixes.execute()
 
+    # Only the Katana distribution ships this profile. Apply defaults after
+    # launch options, user_settings.py and game-specific fixes.
+    if sys.argv[1] in ("run", "waitforexitandrun") and \
+            file_exists(g_proton.path("proton_katana.py"), follow_symlinks=True):
+        import proton_katana
+        proton_katana.apply(g_session.env, g_session.compat_config)
+
     g_compatdata.setup_ddraw("PROTON_USE_D7VK" in g_session.env
             and nonzero(g_session.env["PROTON_USE_D7VK"]))
 
